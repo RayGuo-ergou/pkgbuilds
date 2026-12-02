@@ -1,0 +1,50 @@
+pkgname=netlify-cli
+pkgver=27.22.0
+pkgrel=1
+pkgdesc='Netlify command line tool'
+arch=('x86_64' 'aarch64')
+url='https://github.com/netlify/cli'
+license=('MIT')
+options=('!strip')
+# Use Node.js and npm from your local setup (e.g. tj/n), as in taze.
+# Uncomment below to use pacman-managed dependencies instead.
+# depends=('nodejs>=22.13.0')
+# makedepends=('npm')
+_commit=ff0eb0de99e85f1bc478d3c37415058a17024d22
+source=("https://registry.npmjs.org/${pkgname}/-/${pkgname}-${pkgver}.tgz"
+        "${pkgname}-${pkgver}-package-lock.json::https://raw.githubusercontent.com/netlify/cli/${_commit}/package-lock.json")
+sha256sums=('3a0fe546d2f15205b95911780f5b5feb76979697b29070563ad7b5448eaf291f'
+            '09b2d7bb5ccd1702812c8f1b1b3712b52e5240704652884b6a773cc619a4102e')
+
+prepare() {
+  cp "${srcdir}/${pkgname}-${pkgver}-package-lock.json" \
+    "${srcdir}/package/package-lock.json"
+}
+
+build() {
+  cd "${srcdir}/package"
+
+  local -a installer=(npm)
+  if command -v sfw >/dev/null 2>&1; then
+    installer=(sfw npm)
+    printf 'Installing dependencies with sfw npm\n'
+  else
+    printf 'sfw not found; installing dependencies with npm directly\n'
+  fi
+
+  "${installer[@]}" ci --omit=dev --include=optional --ignore-scripts --no-audit --no-fund
+}
+
+package() {
+  cd "${srcdir}/package"
+
+  install -d "${pkgdir}/usr/lib/${pkgname}" "${pkgdir}/usr/bin"
+  cp -a . "${pkgdir}/usr/lib/${pkgname}/"
+  rm "${pkgdir}/usr/lib/${pkgname}/package-lock.json"
+  chmod 755 "${pkgdir}/usr/lib/${pkgname}/bin/run.js"
+  local cmd
+  for cmd in netlify ntl; do
+    ln -s "../lib/${pkgname}/bin/run.js" "${pkgdir}/usr/bin/${cmd}"
+  done
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}
