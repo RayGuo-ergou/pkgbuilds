@@ -1,13 +1,13 @@
 pkgname=netlify-cli
 pkgver=27.22.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Netlify command line tool'
 arch=('x86_64' 'aarch64')
 url='https://github.com/netlify/cli'
 license=('MIT')
 provides=('netlify')
 conflicts=('netlify')
-options=('!strip')
+options=('!strip' '!debug')
 # Use Node.js and npm from your local setup (e.g. tj/n), as in taze.
 # Uncomment below to use pacman-managed dependencies instead.
 # depends=('nodejs>=22.13.0')
